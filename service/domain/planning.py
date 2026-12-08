@@ -3,6 +3,7 @@ import json
 
 from ..codec import encode, payload_hash
 from ..errors import ServiceError
+from . import catalog_corrections as catalog
 from . import feeds, operations
 
 
@@ -14,9 +15,14 @@ def configure(db):
         CREATE TABLE IF NOT EXISTS business_plans (
             plan_id TEXT PRIMARY KEY, version INTEGER NOT NULL REFERENCES feed_publications(version),
             digest TEXT NOT NULL, request TEXT NOT NULL, options TEXT NOT NULL, omissions TEXT NOT NULL,
-            known_at INTEGER NOT NULL, start_at INTEGER NOT NULL, end_at INTEGER NOT NULL
+            known_at INTEGER NOT NULL, start_at INTEGER NOT NULL, end_at INTEGER NOT NULL,
+            catalog_revision INTEGER NOT NULL DEFAULT 0
         )
     """)
+    # Databases created before catalog corrections carry no revision column.
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(business_plans)")}
+    if "catalog_revision" not in columns:
+        db.execute("ALTER TABLE business_plans ADD COLUMN catalog_revision INTEGER NOT NULL DEFAULT 0")
 
 
 def claim(subject, start, end):
@@ -36,7 +42,7 @@ def conflicts(claims, booked):
 
 def evaluate(db, rules, request, known_at, start, end, bookings):
     active = feeds.active(db)
-    rows = feeds.rows(db, active["feed"])
+    rows = catalog.effective_rows(db)
     states = operations.snapshot(db, known_at, start)
     options, omissions = rules.propose(rows, request, states, start, end, bookings)
     identities = set()
@@ -65,7 +71,9 @@ def get(db, plan_id):
 
 def present(plan):
     options = json.loads(plan["options"])
-    return {"plan_id": plan["plan_id"], "version": plan["version"], "feed": plan["feed"], "known_at": plan["known_at"],
+    return {"plan_id": plan["plan_id"], "version": plan["version"], "feed": plan["feed"],
+            "catalog_revision": plan["catalog_revision"] if "catalog_revision" in plan.keys() else 0,
+            "known_at": plan["known_at"],
             "start_at": plan["start_at"], "end_at": plan["end_at"], "options": options,
             "omissions": json.loads(plan["omissions"]), "status": "recommendations" if options else "no_match"}
 
@@ -85,8 +93,13 @@ def make(db, data, rules, occupied):
             raise ServiceError(409, "plan_conflict", "Use a different identifier for a new request")
         return present(get(db, identity))
     active, options, omissions = evaluate(db, rules, query, known, start, end, occupied(db, start, end))
-    db.execute("INSERT INTO business_plans VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-               (identity, active["version"], checksum, encode(query), encode(options), encode(omissions), known, start, end))
+    db.execute("""
+        INSERT INTO business_plans
+            (plan_id, version, catalog_revision, digest, request, options, omissions,
+             known_at, start_at, end_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (identity, active["version"], catalog.current_revision(db), checksum, encode(query),
+           encode(options), encode(omissions), known, start, end))
     return present(get(db, identity))
 
 

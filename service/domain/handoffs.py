@@ -6,8 +6,10 @@ from ..errors import ServiceError
 from . import feeds, planning
 
 
-STATES = {"review": {"approve": "approved", "reject": "declined", "cancel": "cancelled"},
-          "approved": {"complete": "completed", "cancel": "cancelled"},
+STATES = {"review": {"approve": "approved", "reject": "declined", "cancel": "cancelled",
+                     "hold": "review", "release": "cancelled"},
+          "approved": {"complete": "completed", "cancel": "cancelled",
+                       "hold": "approved", "release": "cancelled"},
           "declined": {}, "cancelled": {}, "completed": {}}
 
 

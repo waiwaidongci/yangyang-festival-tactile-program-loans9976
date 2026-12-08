@@ -13,9 +13,10 @@ python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
+python3 -m service --db state/correction.sqlite3 demo --scenario fixtures/catalog-correction.json
 ```
 
-使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
+使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应；`demo --scenario fixtures/catalog-correction.json` 复演乙复制件工时 180→120 的目录更正、选择性失效、hold/release 决定与两站托运恢复回读。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
 
 ## 容器运行
 
@@ -43,6 +44,9 @@ service/             业务服务包
   snapshot_report.py  备份完整性、摘要与表行数
   domain/           持久化业务状态、约束和计算
     feeds.py           Compile source rows into immutable releases and activate them conditionally.
+    catalog_corrections.py
+                       Versioned catalog field corrections with before/after revisions,
+                       selective invalidation of open records and hold/release decisions.
     handoffs.py        Turn one live recommendation into a reviewed handoff, booking its claim atomically.
     operations.py      Track source-independent live facts, including timestamped corrections and removals.
     planning.py        Save recommendations along with the evidence and usage claims each proposes.
@@ -62,5 +66,6 @@ Makefile             test、demo 和 run 快捷命令
 ## 操作资料
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
+- [目录更正：工时 180→120 与两站托运恢复](docs/CATALOG_CORRECTION.md)（[HTTP 样例](examples/catalog-correction.http)、[端到端脚本](fixtures/catalog-correction.json)）
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)

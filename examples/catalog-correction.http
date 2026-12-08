@@ -1,0 +1,140 @@
+@base = http://127.0.0.1:19807
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 目录更正入口：乙复制件安装工时 180 -> 120 秒
+# 前置：已 stage 并 publish 含 yi-copy(install_seconds=180) 的 catalog-feed，
+# 且一笔 hold-yi 批准已独占 yi-copy/crate-yi（见 fixtures/catalog-correction.json）。
+
+# 1. 提交更正：200，result.revision=1，before.install_seconds=180，after=120，
+#    result.affected_handoffs=["hold-yi"]
+POST {{base}}/v1/actions/correct-tactile-catalog
+Content-Type: application/json
+
+{
+  "correction_id": "yi-install-180-120",
+  "replica": "yi-copy",
+  "field": "install_seconds",
+  "old_value": 180,
+  "new_value": 120,
+  "actor": "catalog-admin",
+  "at": 1796680100,
+  "reason": "复测乙复制件安装工时实为120秒，原录180秒有误"
+}
+
+###
+
+# 2. 同一更正原样重试：仍返回 revision=1（业务幂等，不新增版本）
+POST {{base}}/v1/actions/correct-tactile-catalog
+Content-Type: application/json
+
+{
+  "correction_id": "yi-install-180-120",
+  "replica": "yi-copy",
+  "field": "install_seconds",
+  "old_value": 180,
+  "new_value": 120,
+  "actor": "catalog-admin",
+  "at": 1796680100,
+  "reason": "复测乙复制件安装工时实为120秒，原录180秒有误"
+}
+
+###
+
+# 3. 回看更正版本列表（前后快照与影响清单在单条详情中）
+POST {{base}}/v1/actions/catalog-corrections
+Content-Type: application/json
+
+{"limit": 25}
+
+###
+
+# 4. 回看单条更正的 before/after 与受影响批准状态
+POST {{base}}/v1/actions/inspect-catalog-correction
+Content-Type: application/json
+
+{"correction_id": "yi-install-180-120"}
+
+###
+
+# 5. 读取更正后的生效目录（也可传 {"revision": 1} 回看旧版本）
+POST {{base}}/v1/actions/inspect-tactile-catalog
+Content-Type: application/json
+
+{}
+
+###
+
+# 6a. 受影响批准的决定之一：释放乙件并回读旧两站计划能否恢复
+#     -> handoff.state=cancelled；readback.status=recommendations；
+#        readback.matched_option="yi-copy+bing-grid"
+POST {{base}}/v1/actions/resolve-catalog-correction
+Content-Type: application/json
+
+{
+  "correction_id": "yi-install-180-120",
+  "handoff": "hold-yi",
+  "decision": "release",
+  "actor": "op-mira",
+  "at": 1796680200,
+  "expected_sequence": 2,
+  "note": "释放乙件与箱，按120秒工时重新安排一场两站托运",
+  "readback_plan_id": "two-station-old"
+}
+
+###
+
+# 6b. 另一分支：继续占住乙件等复核（hold）。handoff 保持 approved、序列 +1，
+#     资源区间仍被 occupied 计入；此时回读两站仍为 no_match
+# POST {{base}}/v1/actions/resolve-catalog-correction
+# Content-Type: application/json
+#
+# {
+#   "correction_id": "yi-install-180-120",
+#   "handoff": "hold-yi",
+#   "decision": "hold",
+#   "actor": "op-mira",
+#   "at": 1796680200,
+#   "expected_sequence": 2,
+#   "note": "继续占住乙件，等待复核结论"
+# }
+
+###
+
+# 7. 单独回读两站托运恢复情况（plan_id 为旧的 no_match 计划）
+POST {{base}}/v1/actions/readback-catalog-recovery
+Content-Type: application/json
+
+{
+  "plan_id": "two-station-old",
+  "correction_id": "yi-install-180-120",
+  "known_at": 1796680210
+}
+
+###
+
+# 8. 释放后用新 plan_id 按更正目录重新推荐两站托运（随后 open/review 新单）
+POST {{base}}/v1/actions/recommend-tactile-cargo
+Content-Type: application/json
+
+{
+  "plan_id": "two-station-rescheduled",
+  "known_at": 1796680210,
+  "start_at": 1796680600,
+  "end_at": 1796708800,
+  "stations": [
+    {"station": "cabinet", "touch_type": "relief", "surface_cm": 60},
+    {"station": "textures", "touch_type": "fiber", "surface_cm": 60}
+  ],
+  "destination": "estuary",
+  "truck_cm": 65,
+  "load_kg": 23,
+  "install_seconds": 240,
+  "open_at": 1796681140
+}

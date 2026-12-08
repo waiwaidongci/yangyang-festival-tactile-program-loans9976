@@ -153,8 +153,9 @@ def route_capacity(db, data):
     destination = feeds.token(data["destination"], "destination").lower()
     width = feeds.number(data["truck_cm"], "truck_cm", 40, 250)
     active = feeds.active(db)
+    from . import catalog_corrections as catalog
     types = defaultdict(int)
-    for row in feeds.rows(db, active["feed"]):
+    for row in catalog.effective_rows(db):
         if destination in row["destinations"] and min(row["length_cm"], row["width_cm"]) <= width:
             for touch_type in row["types"]:
                 types[touch_type] += 1

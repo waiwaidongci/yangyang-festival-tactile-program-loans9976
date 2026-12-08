@@ -1,0 +1,387 @@
+[
+  {
+    "action": "stage-tactile-replicas",
+    "data": {
+      "feed": "catalog-feed",
+      "rows": [
+        {
+          "id": "yi-copy",
+          "types": ["relief"],
+          "length_cm": 32,
+          "width_cm": 22,
+          "kg": 8,
+          "install_seconds": 180,
+          "destinations": {"estuary": 300},
+          "condition": 4,
+          "crate": "crate-yi"
+        },
+        {
+          "id": "bing-grid",
+          "types": ["fiber"],
+          "length_cm": 32,
+          "width_cm": 22,
+          "kg": 8,
+          "install_seconds": 120,
+          "destinations": {"estuary": 300},
+          "condition": 4,
+          "crate": "crate-bing"
+        },
+        {
+          "id": "ding-panel",
+          "types": ["relief"],
+          "length_cm": 32,
+          "width_cm": 22,
+          "kg": 8,
+          "install_seconds": 200,
+          "destinations": {"estuary": 300},
+          "condition": 4,
+          "crate": "crate-ding"
+        },
+        {
+          "id": "wu-panel",
+          "types": ["relief"],
+          "length_cm": 32,
+          "width_cm": 22,
+          "kg": 8,
+          "install_seconds": 300,
+          "destinations": {"estuary": 300},
+          "condition": 4,
+          "crate": "crate-wu"
+        }
+      ]
+    },
+    "expect": {"accepted": 4}
+  },
+  {
+    "action": "publish-tactile-inventory",
+    "data": {
+      "feed": "catalog-feed",
+      "expected_version": 0,
+      "reason": "发布含乙件旧工时（180秒）的来源目录"
+    },
+    "expect": {"version": 1}
+  },
+  {
+    "action": "recommend-tactile-cargo",
+    "data": {
+      "plan_id": "hold-yi-plan",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796708800,
+      "stations": [{"station": "cabinet", "touch_type": "relief", "surface_cm": 60}],
+      "destination": "estuary",
+      "truck_cm": 65,
+      "load_kg": 23,
+      "install_seconds": 180,
+      "open_at": 1796681080
+    },
+    "expect": {"plan_id": "hold-yi-plan", "status": "recommendations", "version": 1}
+  },
+  {
+    "action": "open-tactile-loan",
+    "data": {
+      "handoff": "hold-yi",
+      "plan_id": "hold-yi-plan",
+      "option_id": "yi-copy",
+      "actor": "op-lin",
+      "at": 1796680008
+    },
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "review-tactile-loan",
+    "data": {
+      "handoff": "hold-yi",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680025,
+      "note": "乙件单站托运批准，独占乙件与运输箱"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "recommend-tactile-cargo",
+    "data": {
+      "plan_id": "hold-ding-plan",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796708800,
+      "stations": [{"station": "cabinet", "touch_type": "relief", "surface_cm": 60}],
+      "destination": "estuary",
+      "truck_cm": 65,
+      "load_kg": 23,
+      "install_seconds": 200,
+      "open_at": 1796681100
+    },
+    "expect": {"status": "recommendations"}
+  },
+  {
+    "action": "open-tactile-loan",
+    "data": {
+      "handoff": "hold-ding",
+      "plan_id": "hold-ding-plan",
+      "option_id": "ding-panel",
+      "actor": "op-lin",
+      "at": 1796680009
+    },
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "review-tactile-loan",
+    "data": {
+      "handoff": "hold-ding",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680026,
+      "note": "丁件在途批准，与乙件更正无关"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "recommend-tactile-cargo",
+    "data": {
+      "plan_id": "wu-review-plan",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796708800,
+      "stations": [{"station": "cabinet", "touch_type": "relief", "surface_cm": 60}],
+      "destination": "estuary",
+      "truck_cm": 65,
+      "load_kg": 23,
+      "install_seconds": 300,
+      "open_at": 1796681200
+    },
+    "expect": {"status": "recommendations"}
+  },
+  {
+    "action": "open-tactile-loan",
+    "data": {
+      "handoff": "wu-review",
+      "plan_id": "wu-review-plan",
+      "option_id": "wu-panel",
+      "actor": "op-lin",
+      "at": 1796680031
+    },
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "recommend-tactile-cargo",
+    "data": {
+      "plan_id": "done-yi-plan",
+      "known_at": 1795899000,
+      "start_at": 1795900000,
+      "end_at": 1795986400,
+      "stations": [{"station": "cabinet", "touch_type": "relief", "surface_cm": 60}],
+      "destination": "estuary",
+      "truck_cm": 65,
+      "load_kg": 23,
+      "install_seconds": 180,
+      "open_at": 1795900480
+    },
+    "expect": {"status": "recommendations"}
+  },
+  {
+    "action": "open-tactile-loan",
+    "data": {
+      "handoff": "done-yi-voucher",
+      "plan_id": "done-yi-plan",
+      "option_id": "yi-copy",
+      "actor": "op-archiv",
+      "at": 1795899500
+    },
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "review-tactile-loan",
+    "data": {
+      "handoff": "done-yi-voucher",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1795899600,
+      "note": "更早时段的历史批准凭证"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "review-tactile-loan",
+    "data": {
+      "handoff": "done-yi-voucher",
+      "expected_sequence": 2,
+      "action": "complete",
+      "actor": "op-mira",
+      "at": 1795986400,
+      "note": "完结并保留实际使用记录"
+    },
+    "expect": {"state": "completed", "sequence": 3}
+  },
+  {
+    "action": "recommend-tactile-cargo",
+    "data": {
+      "plan_id": "two-station-old",
+      "known_at": 1796680040,
+      "start_at": 1796680600,
+      "end_at": 1796708800,
+      "stations": [
+        {"station": "cabinet", "touch_type": "relief", "surface_cm": 60},
+        {"station": "textures", "touch_type": "fiber", "surface_cm": 60}
+      ],
+      "destination": "estuary",
+      "truck_cm": 65,
+      "load_kg": 23,
+      "install_seconds": 240,
+      "open_at": 1796681140
+    },
+    "expect": {"status": "no_match"}
+  },
+  {
+    "action": "correct-tactile-catalog",
+    "data": {
+      "correction_id": "yi-install-180-120",
+      "replica": "yi-copy",
+      "field": "install_seconds",
+      "old_value": 180,
+      "new_value": 120,
+      "actor": "catalog-admin",
+      "at": 1796680100,
+      "reason": "复测乙复制件安装工时实为120秒，原录180秒有误"
+    },
+    "expect": {
+      "revision": 1,
+      "old_value": 180,
+      "new_value": 120,
+      "affected_handoffs": ["hold-yi"]
+    }
+  },
+  {
+    "action": "correct-tactile-catalog",
+    "data": {
+      "correction_id": "yi-install-180-120",
+      "replica": "yi-copy",
+      "field": "install_seconds",
+      "old_value": 180,
+      "new_value": 120,
+      "actor": "catalog-admin",
+      "at": 1796680100,
+      "reason": "复测乙复制件安装工时实为120秒，原录180秒有误"
+    },
+    "expect": {"revision": 1, "new_value": 120}
+  },
+  {
+    "action": "catalog-corrections",
+    "data": {"limit": 10},
+    "expect": {"catalog_version": 1}
+  },
+  {
+    "action": "inspect-tactile-catalog",
+    "data": {},
+    "expect": {"catalog_version": 1, "feed_version": 1}
+  },
+  {
+    "action": "review-tactile-loan",
+    "data": {
+      "handoff": "wu-review",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680120,
+      "note": "戊件证据未受乙件更正影响，继续复核通过"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "resolve-catalog-correction",
+    "data": {
+      "correction_id": "yi-install-180-120",
+      "handoff": "hold-yi",
+      "decision": "release",
+      "actor": "op-mira",
+      "at": 1796680200,
+      "expected_sequence": 2,
+      "note": "释放乙件与箱，按120秒工时重新安排一场两站托运",
+      "readback_plan_id": "two-station-old"
+    },
+    "expect": {
+      "decision": "release",
+      "outcome": "released_for_reschedule",
+      "transition_sequence": 3
+    }
+  },
+  {
+    "action": "resolve-catalog-correction",
+    "data": {
+      "correction_id": "yi-install-180-120",
+      "handoff": "hold-yi",
+      "decision": "release",
+      "actor": "op-mira",
+      "at": 1796680200,
+      "expected_sequence": 2,
+      "note": "释放乙件与箱，按120秒工时重新安排一场两站托运",
+      "readback_plan_id": "two-station-old"
+    },
+    "expect": {"decision": "release", "transition_sequence": 3}
+  },
+  {
+    "action": "readback-catalog-recovery",
+    "data": {
+      "plan_id": "two-station-old",
+      "correction_id": "yi-install-180-120",
+      "known_at": 1796680210
+    },
+    "expect": {"status": "recommendations", "recovered": true, "matched_option": "yi-copy+bing-grid"}
+  },
+  {
+    "action": "recommend-tactile-cargo",
+    "data": {
+      "plan_id": "two-station-rescheduled",
+      "known_at": 1796680210,
+      "start_at": 1796680600,
+      "end_at": 1796708800,
+      "stations": [
+        {"station": "cabinet", "touch_type": "relief", "surface_cm": 60},
+        {"station": "textures", "touch_type": "fiber", "surface_cm": 60}
+      ],
+      "destination": "estuary",
+      "truck_cm": 65,
+      "load_kg": 23,
+      "install_seconds": 240,
+      "open_at": 1796681140
+    },
+    "expect": {"plan_id": "two-station-rescheduled", "status": "recommendations"}
+  },
+  {
+    "action": "open-tactile-loan",
+    "data": {
+      "handoff": "reschedule-yi",
+      "plan_id": "two-station-rescheduled",
+      "option_id": "yi-copy+bing-grid",
+      "actor": "op-lin",
+      "at": 1796680211
+    },
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "review-tactile-loan",
+    "data": {
+      "handoff": "reschedule-yi",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680212,
+      "note": "按更正后的120秒工时批准两站托运"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "inspect-handoff",
+    "data": {"handoff": "done-yi-voucher"},
+    "expect": {"state": "completed"}
+  },
+  {
+    "action": "inspect-handoff",
+    "data": {"handoff": "hold-yi"},
+    "expect": {"state": "cancelled"}
+  }
+]

@@ -1,5 +1,5 @@
 """Bind the online feed, facts, planning and review operations."""
-from . import feeds, handoffs, operations, planning
+from . import catalog_corrections, feeds, handoffs, operations, planning
 from . import tactile_logistics as rules
 
 
@@ -8,6 +8,7 @@ def configure(db):
     operations.configure(db)
     planning.configure(db)
     handoffs.configure(db)
+    catalog_corrections.configure(db)
 
 
 def stage(db, data):
@@ -48,6 +49,19 @@ ACTIONS = {
     "facts-at": operations.by_subject,
     "feed-fact-changes": operations.changes,
     "compare-live-facts": operations.reconcile,
+    "correct-tactile-catalog": catalog_corrections.submit,
+    "catalog-corrections": catalog_corrections.history,
+    "inspect-catalog-correction": catalog_corrections.detail,
+    "inspect-tactile-catalog": catalog_corrections.inspect_catalog,
+    "resolve-catalog-correction": catalog_corrections.resolve,
+    "readback-catalog-recovery": catalog_corrections.readback,
+    # Compatibility aliases for the same catalog-correction entry points.
+    "record-catalog-correction": catalog_corrections.submit,
+    "catalog-correction-history": catalog_corrections.history,
+    "get-catalog-correction": catalog_corrections.detail,
+    "decide-catalog-correction": catalog_corrections.resolve,
+    "review-catalog-correction": catalog_corrections.resolve,
+    "recheck-catalog-correction": catalog_corrections.readback,
     **rules.ACTIONS,
 }
 

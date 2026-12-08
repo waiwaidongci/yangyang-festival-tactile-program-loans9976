@@ -15,9 +15,15 @@
 | `record-replica-condition` | 现场人员 | 带 `expected_event`、实际生效时间 `effective_at` 和录入时间 `recorded_at` 提交事实 |
 | `recommend-tactile-cargo` | 调度员 | 按已知信息出具带入选证据和排除原因的计划，并保存来源及事实版本 |
 | `open-tactile-loan` | 调度员 | 从原始计划选中一项进入审查 |
-| `review-tactile-loan` | 复核员 | 审批实时重算候选，写入资源区间和事件，后续可取消或完结 |
+| `review-tactile-loan` | 复核员 | 审批实时重算候选，写入资源区间和事件，后续可取消或完结；`hold` 为更正期间的同态保留 |
+| `correct-tactile-catalog` | 目录管理员 | 提交目录字段更正（如乙复制件安装工时 180→120 秒），生成带前后完整行快照的新更正版本，同一更正标识重试不新增版本 |
+| `catalog-corrections` / `inspect-catalog-correction` / `inspect-tactile-catalog` | 运营主管、调度员 | 回看更正版本列表与某版本前后对照、影响清单，或按更正版本读取生效目录 |
+| `resolve-catalog-correction` | 复核员 | 对受影响批准决定 `hold`（继续占住复制件等复核，保留资源区间）或 `release`（取消批准、释放资源后重新安排），可随附两站计划回读 |
+| `readback-catalog-recovery` | 调度员 | 以当前生效目录和资源占用重算已存计划，回读一场两站托运能否恢复 |
 
 `recheck-proposal` 可查保存计划与当前资源证据的差异。`inspect-handoff` 提供全轨迹。原计划可以回看，原始内容不会被后来的更改覆盖。已审批资源的占用在取消时释放，完结时保留为实际使用记录。审批和资源写入同一事务。录入人和审批人使用不同操作标识。计划的 `known_at` 是运营方选择的 UTC Unix 秒，现场事实按所选窗口起点和录入截止双时态读取。区间含起点、不含终点。演示使用新数据库复演一次版本变更与补录。
+
+目录更正不改写已暂存来源与已发布版本：生效目录是在线发布行按更正版本顺序叠加补丁，每次更正都保存 `before`/`after` 完整行供前后回看。更正提交只让**引用被更正复制件的未完成批准**（`review`/`approved` 且已存选中方案指派该复制件）进入待决定影响清单，其他在途批准与全部已完成凭证继续有效、原样保留。受影响批准必须经 `resolve-catalog-correction` 选择保留占用或释放重排；释放后用更正目录重荐并回读两站组合是否恢复。同一更正的重复提交与重复决定按更正标识幂等，不产生新版本或重复轨迹。完整操作契约与乙件复演见[目录更正说明](docs/CATALOG_CORRECTION.md)，端到端脚本为 `fixtures/catalog-correction.json`。
 
 ## 边界与退化
 
